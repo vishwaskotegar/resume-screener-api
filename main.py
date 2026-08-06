@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File, Depends, HTTPException, APIRouter
+from fastapi import FastAPI, UploadFile, File, Depends, HTTPException, APIRouter, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
 from database import Base, engine, get_db, Resume, JobDescription
@@ -155,7 +155,8 @@ from database import AnalysisResult
 @app.post("/analyze")
 @limiter.limit("10/minute")
 async def analyze(
-    request: AnalysisRequest,
+    request: Request,
+    analysis: AnalysisRequest,
     db: Session = Depends(get_db)
 ):
     """
@@ -164,8 +165,8 @@ async def analyze(
     """
     try:
         # Fetch resume and job from database
-        resume = db.query(Resume).filter(Resume.id == request.resume_id).first()
-        job = db.query(JobDescription).filter(JobDescription.id == request.job_id).first()
+        resume = db.query(Resume).filter(Resume.id == analysis.resume_id).first()
+        job = db.query(JobDescription).filter(JobDescription.id == analysis.job_id).first()
         
         if not resume or not job:
             raise HTTPException(status_code=404, detail="Resume or job not found")
@@ -183,8 +184,8 @@ async def analyze(
         
         # Store result in database
         result = AnalysisResult(
-            resume_id=request.resume_id,
-            job_id=request.job_id,
+            resume_id=analysis.resume_id,
+            job_id=analysis.job_id,
             match_score=matching.get("match_score", 0),
             matching_skills=json.dumps(matching.get("matching_skills", [])),
             skill_gaps=json.dumps(matching.get("skill_gaps", [])),
