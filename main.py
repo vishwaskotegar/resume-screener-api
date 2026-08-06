@@ -27,6 +27,13 @@ app = FastAPI(
 limiter = Limiter(key_func=get_remote_address)
 app.state.limiter = limiter
 
+@app.get("/")
+def index():
+    return {
+        "status": "running",
+        "message" : "use /docs for testing workflow"
+    }
+
 # Health check endpoint
 @app.get("/health")
 def health_check():

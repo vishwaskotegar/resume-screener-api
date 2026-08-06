@@ -6,7 +6,7 @@ import json
 # Initialize LLM
 def get_llm():
     return ChatOpenAI(
-        model="gpt-4",  # Or gpt-3.5-turbo for cheaper testing
+        model="gpt-4o-mini",  # Or gpt-3.5-turbo for cheaper testing
         temperature=0.7,
         api_key=None  # Will read from OPENAI_API_KEY env var
     )
